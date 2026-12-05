@@ -31,7 +31,9 @@ Private addressing space for VLANs: 172.16.0.0/16
 | building control | north-shared | 230 | 150 | 172.16.21.1 - 172.16.21.254 | /24 | 172.16.21.1 |
 
 ## What worked and didn't work
-
+1. I had a typo within the OSPF configuration on my Main East Distribution with the router-id in the OSPF configuration, where it was identical to the Main West Distribution. That has been resolved
+2. As I was copy/pasting code from below into the multi-layer switches and routers, I had typos in the code that resulted in errors. They were fixed.
+3. Overall, building the initial setup was rather simple; if anything, tedious and time-consuming.
 
 ## Router/Multi-Layer switch code
 
@@ -207,6 +209,78 @@ network 172.16.11.0 0.0.0.255 area 0
 area 0 authentication message-digest
 passive-interface vlan40
 exit
+
+write memory
+```
+
+North Distribution:
+```
+enable
+configure terminal
+hostname north-dist-Alex
+
+vlan 210
+name north-clinic
+vlan 220
+name north-guest
+vlan 230
+name north-shared
+
+interface GigabitEthernet0/1
+no switchport
+ip address 89.25.202.2 255.255.255.0
+no shutdown
+exit
+# GigabitEthernet0/2 set to Trunk
+
+interface vlan210
+ip address 172.16.19.1 255.255.255.0
+no shutdown
+interface vlan220
+ip address 172.16.20.1 255.255.255.0
+no shutdown
+interface vlan230
+ip address 172.16.21.1 255.255.255.0
+no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 89.25.202.1
+
+write memory
+```
+
+South Distribution:
+```
+enable
+configure terminal
+hostname south-dist-Alex
+
+vlan 110
+name south-clinic
+vlan 120
+name south-guest
+vlan 130
+name south-shared
+
+interface GigabitEthernet0/1
+no switchport
+ip address 212.232.16.2 255.255.255.0
+no shutdown
+exit
+# GigabitEthernet0/2 set to Trunk
+
+interface vlan110
+ip address 172.16.16.1 255.255.255.0
+no shutdown
+interface vlan120
+ip address 172.16.17.1 255.255.255.0
+no shutdown
+interface vlan130
+ip address 172.16.18.1 255.255.255.0
+no shutdown
+exit
+
+ip route 0.0.0.0 0.0.0.0 212.232.16.1
 
 write memory
 ```
